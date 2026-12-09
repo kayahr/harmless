@@ -268,51 +268,45 @@ describe("component", () => {
         assertSame(disposed, 1);
     });
 
-    it("requires dependency arrays matching the component dependency parameters", () => {
-        const dummy = () => {
-            function Test1(props: { value: string }, serviceA: ServiceA, context: ComponentContext, serviceB: ServiceB) {
-                return `${props.value} ${serviceA.value} ${serviceB.value}`;
+    it("requires dependency arrays matching the component dependency parameters", { skip: "Checked by TypeScript" }, () => {
+        function Test1(props: { value: string }, serviceA: ServiceA, context: ComponentContext, serviceB: ServiceB) {
+            return `${props.value} ${serviceA.value} ${serviceB.value}`;
+        }
+        component(Test1, [ ServiceA, ComponentContext, ServiceB ]);
+        Test1(
+            { value: "x" },
+            new ServiceA(),
+            { onDispose() {} },
+            new ServiceB()
+        );
+        <Test1 value="x" />;
+
+        // @ts-expect-error Must not compile because service order is wrong.
+        component(Test1, [ ServiceB, ComponentContext, ServiceA ]);
+        // @ts-expect-error Must not compile because one dependency is missing.
+        component(Test1, [ ServiceA, ComponentContext ]);
+        // @ts-expect-error Must not compile because the context token does not match ServiceB.
+        component(Test1, [ ServiceA, ServiceB, ComponentContext ]);
+        // @ts-expect-error Must not compile because the JSX props still come from the first parameter.
+        <Test1 />;
+
+        class Test2 {
+            public constructor(props: { value: string }, context: ComponentContext, serviceA: ServiceA, serviceB: ServiceB) {
+                void 0;
             }
-            component(Test1, [ ServiceA, ComponentContext, ServiceB ]);
-            Test1(
-                { value: "x" },
-                new ServiceA(),
-                { onDispose() {} },
-                new ServiceB()
-            );
-            <Test1 value="x" />;
 
-            // @ts-expect-error Must not compile because service order is wrong.
-            component(Test1, [ ServiceB, ComponentContext, ServiceA ]);
-            // @ts-expect-error Must not compile because one dependency is missing.
-            component(Test1, [ ServiceA, ComponentContext ]);
-            // @ts-expect-error Must not compile because the context token does not match ServiceB.
-            component(Test1, [ ServiceA, ServiceB, ComponentContext ]);
-            // @ts-expect-error Must not compile because the JSX props still come from the first parameter.
-            <Test1 />;
-
-            class Test2 {
-                public constructor(props: { value: string }, context: ComponentContext, serviceA: ServiceA, serviceB: ServiceB) {
-                    void props;
-                    void context;
-                    void serviceA;
-                    void serviceB;
-                }
-
-                public render() {
-                    return null;
-                }
+            public render() {
+                return null;
             }
-            component(Test2, [ ComponentContext, ServiceA, ServiceB ]);
+        }
+        component(Test2, [ ComponentContext, ServiceA, ServiceB ]);
 
-            // @ts-expect-error Must not compile because ServiceA and ServiceB are swapped.
-            component(Test2, [ ComponentContext, ServiceB, ServiceA ]);
-            // @ts-expect-error Must not compile because the context token does not match ServiceA.
-            component(Test2, [ ServiceA, ComponentContext, ServiceB ]);
-            // @ts-expect-error Must not compile because the JSX props still come from the first parameter.
-            <Test2 />;
-        };
-        void dummy;
+        // @ts-expect-error Must not compile because ServiceA and ServiceB are swapped.
+        component(Test2, [ ComponentContext, ServiceB, ServiceA ]);
+        // @ts-expect-error Must not compile because the context token does not match ServiceA.
+        component(Test2, [ ServiceA, ComponentContext, ServiceB ]);
+        // @ts-expect-error Must not compile because the JSX props still come from the first parameter.
+        <Test2 />;
     });
 
     it("supports ECMAScript class decorators for class components", () => {

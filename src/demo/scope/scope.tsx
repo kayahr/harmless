@@ -20,7 +20,6 @@ function User(props: UserProps, scope: Scope): JSX.Element {
 component(User, [ Scope ]);
 
 function UserId(props: NoProps, userId: string): JSX.Element {
-    void props;
     return userId;
 }
 component(UserId, [ userIdToken ]);

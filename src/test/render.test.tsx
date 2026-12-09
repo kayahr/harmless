@@ -174,7 +174,6 @@ describe("render", () => {
 
         class HelloWorld {
             public constructor(props: NoProps, context: ComponentContext) {
-                void props;
                 context.onDispose(() => {
                     disposed++;
                 });
@@ -201,7 +200,6 @@ describe("render", () => {
 
         class HelloWorld {
             public constructor(props: NoProps, context: ComponentContext) {
-                void props;
                 context.onDispose(() => {
                     disposed++;
                 });
@@ -1240,7 +1238,6 @@ describe("render", () => {
     it("keeps boolean attributes when DOM boolean property writes fail", () => {
         const [ , setRef ] = createSignal<HTMLButtonElement | null>(null, {
             equals(previous, value) {
-                void previous;
                 if (value != null) {
                     Object.defineProperty(value, "disabled", {
                         configurable: true,
@@ -1270,7 +1267,6 @@ describe("render", () => {
         const [ title, setTitle ] = createSignal<string | null>("Hello");
         const [ , setRef ] = createSignal<HTMLDivElement | null>(null, {
             equals(previous, value) {
-                void previous;
                 if (value != null) {
                     Object.defineProperty(value, "title", {
                         configurable: true,

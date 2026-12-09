@@ -553,8 +553,7 @@ describe("internal rendered", () => {
             }
 
             protected override onInsert(parent: Node & ParentNode, before: ChildNode | null): void {
-                void parent;
-                void before;
+                // Empty
             }
 
             public override getFirstNode(): ChildNode | null {
@@ -598,8 +597,7 @@ describe("internal rendered", () => {
             }
 
             protected override onInsert(parent: Node & ParentNode, before: ChildNode | null): void {
-                void parent;
-                void before;
+                // Empty
             }
 
             public override getFirstNode(): ChildNode | null {
