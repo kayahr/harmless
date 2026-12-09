@@ -187,6 +187,14 @@ describe("Routes", () => {
         );
     });
 
+    it("rejects a named wildcard that reuses a route parameter name", () => {
+        assertThrowWithMessage(
+            () => render(<Routes><Route path="/users/:id/*id">Invalid</Route></Routes>),
+            TypeError,
+            "Duplicate route parameter: id"
+        );
+    });
+
     it("renders active route links without changing route parameters", async () => {
         await navigate("#/users/42");
 
